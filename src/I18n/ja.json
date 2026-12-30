@@ -478,6 +478,7 @@
     "msg.merging": "結合しています",
     "msg.mergedInto": "{0} を {1} に結合しました",
     "msg.alreadySmall": "{0} はすでに {1} に到達しています。",
+    "msg.svgTranslucent": "SVG では半透明を再現できないため、薄い部分は消え、残りは不透明になりました",
     "msg.targetMissed": "{0} - {1} まで圧縮することに失敗し、最小の {2} で出力されました。",
     "msg.overTarget": "{0} - {1} になり、目標の {2} を超過しました。",
     "msg.webpFallback": "{0} - {1} に収めるためWebPで保存しました。",

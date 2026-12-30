@@ -418,6 +418,7 @@ Windows 只支持一层 `IExplorerCommand` 子命令。因此，现代版 Flect 
 | 图片 | Magick.​NET (ImageMagick) | NuGet |
 | 视频 | ffmpeg / ffprobe | `scripts\fetch.ps1` |
 | 压缩包 | 7-Zip (7za.exe + 7z.exe) | `scripts\fetch.ps1` |
+| 转换为 SVG 矢量图 | rustorizer | `scripts\fetch.ps1`（需要 Rust） |
 | PDF | PDFtoImage / PDFium / PdfPig | NuGet |
 | 哈希计算 | System.IO.Hashing | NuGet |
 | 编码检测 | UTF.Unknown | NuGet |

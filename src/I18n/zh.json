@@ -478,6 +478,7 @@
     "msg.merging": "正在合并",
     "msg.mergedInto": "已将 {0} 合并为 {1}",
     "msg.alreadySmall": "{0} 已经是 {1}，保持不变。",
+    "msg.svgTranslucent": "SVG 图形无法保留半透明效果，较淡的部分已被去除，其余部分变为不透明",
     "msg.targetMissed": "{0} - 未能达到 {1}，最小为 {2}。",
     "msg.overTarget": "{0} - 结果为 {1}，超过了 {2} 的目标。",
     "msg.webpFallback": "{0} - 为达到 {1} 已保存为 WebP。",

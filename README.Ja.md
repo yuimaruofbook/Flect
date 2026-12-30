@@ -402,6 +402,7 @@ Flect は GitHub の Releases と公式サイト（flect.konayuki.xyz）での�
 | 画像処理 | Magick.​NET (ImageMagick) | NuGet |
 | 動画処理 | ffmpeg / ffprobe | `scripts\fetch.ps1` |
 | 圧縮処理 | 7-Zip (7za.exe + 7z.exe) | `scripts\fetch.ps1` |
+| SVG へのベクター変換 | rustorizer | `scripts\fetch.ps1`（Rust が必要） |
 | PDF | PDFtoImage / PDFium / PdfPig | NuGet |
 | ハッシュ計算 | System.IO.Hashing | NuGet |
 | エンコーディング検出 | UTF.Unknown | NuGet |

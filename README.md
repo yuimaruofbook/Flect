@@ -414,6 +414,7 @@ The default smoke tests run without an installed worker or elevated permissions 
 | Images | Magick.​NET (ImageMagick) | NuGet |
 | Video | ffmpeg / ffprobe | `scripts\fetch.ps1` |
 | Archives | 7-Zip (7za.exe + 7z.exe) | `scripts\fetch.ps1` |
+| Trace to SVG | rustorizer | `scripts\fetch.ps1` (needs Rust) |
 | PDF | PDFtoImage / PDFium / PdfPig | NuGet |
 | Hashing | System.IO.Hashing | NuGet |
 | Encoding detection | UTF.Unknown | NuGet |

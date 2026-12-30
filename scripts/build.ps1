@@ -107,7 +107,7 @@ foreach ($pyTool in @('rembg.py', 'subtitles.py')) {
     }
 }
 
-$missing = @('ffmpeg.exe', 'ffprobe.exe', 'cfr.jar', '7za.exe', '7z.exe') |
+$missing = @('ffmpeg.exe', 'ffprobe.exe', 'cfr.jar', '7za.exe', '7z.exe', 'rustorizer.exe') |
     Where-Object { -not (Test-Path (Join-Path $depsOut $_)) }
 if ($missing) {
     Write-Host ("Note: {0} not bundled - run scripts\fetch.ps1. " -f ($missing -join ', ')) `

@@ -12,7 +12,7 @@ internal abstract class ImageBatch(Request request) : Flect.Dispatch.Batch(reque
 
     protected abstract void Transform(IMagickImage<byte> frame);
 
-    protected override Task ProcessAsync(string path, ITaskProgress progress) => Task.Run(() =>
+    protected override Task ProcessAsync(string path, ITaskProgress progress) => Task.Run(async () =>
     {
         var output = Flect.Files.OutputName.Derive(path, Suffix, OutputExtension);
         using var working = new Flect.Files.TempFile(output);
@@ -33,7 +33,7 @@ internal abstract class ImageBatch(Request request) : Flect.Dispatch.Batch(reque
         Transform(chosen);
         if (string.Equals(OutputExtension, ".svg", StringComparison.OrdinalIgnoreCase))
         {
-            ImageFile.WriteSvg(chosen, output);
+            await ImageFile.WriteSvgAsync(chosen, output, progress);
         }
         else
         {

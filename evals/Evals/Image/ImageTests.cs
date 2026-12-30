@@ -301,18 +301,114 @@ public sealed class ImageTests
     }
 
     [Fact]
-    public async Task ConvertToSvgEmbedsThePicture()
+    public async Task ConvertToSvgTracesShapes()
     {
+        RequireRustorizer();
         TestSettings.Use();
         var folder = Paths.NewFolder("image-svg");
-        var input = await Fixtures.CopyAsync("alpha.png", folder);
+        var input = Path.Combine(folder, "ロゴ 1.png");
+        using (var source = new MagickImage(MagickColors.Transparent, 120, 80))
+        {
+            source.Draw(new ImageMagick.Drawing.Drawables().FillColor(MagickColors.Red).Rectangle(20, 20, 99, 59));
+            source.Write(input);
+        }
 
         await Rig.RunCleanAsync("image.convert?to=SVG", input);
 
-        var svg = await File.ReadAllTextAsync(Path.Combine(folder, "alpha.svg"), TestContext.Current.CancellationToken);
-        Assert.Contains("<svg", svg);
-        Assert.Contains("data:image/png;base64,", svg);
+        var output = Path.Combine(folder, "ロゴ 1.svg");
+        var svg = await File.ReadAllTextAsync(output, TestContext.Current.CancellationToken);
+        Assert.Contains("<path", svg);
+        Assert.DoesNotContain("<image", svg);
+        using var drawn = new MagickImage(output, new MagickReadSettings { BackgroundColor = MagickColors.Transparent });
+        Assert.Equal((120u, 80u), (drawn.Width, drawn.Height));
+        using var pixels = drawn.GetPixels();
+        Assert.Equal(MagickColors.Red, pixels.GetPixel(60, 40).ToColor());
+        Assert.Equal(0, pixels.GetPixel(5, 5).ToColor()!.A);
     }
+
+    [Fact]
+    public async Task ConvertToSvgKeepsTheSizeOfLargeRotatedPhotos()
+    {
+        RequireRustorizer();
+        TestSettings.Use();
+        var folder = Paths.NewFolder("image-svg-large");
+        var input = Path.Combine(folder, "large.jpg");
+        using (var source = new MagickImage(MagickColors.Blue, 3000, 1500))
+        {
+            source.Orientation = OrientationType.RightTop;
+            var exif = new ExifProfile();
+            exif.SetValue(ExifTag.Orientation, (ushort)6);
+            source.SetProfile(exif);
+            source.Write(input);
+        }
+
+        await Rig.RunCleanAsync("image.convert?to=SVG", input);
+
+        var svg = await File.ReadAllTextAsync(Path.Combine(folder, "large.svg"), TestContext.Current.CancellationToken);
+        Assert.Contains("width=\"1500\" height=\"3000\" viewBox=\"0 0 10240 20480\"", svg);
+    }
+
+    [Fact]
+    public async Task ConvertToSvgLeavesNoFileWhenNothingCanBeTraced()
+    {
+        RequireRustorizer();
+        TestSettings.Use();
+        var folder = Paths.NewFolder("image-svg-empty");
+        var input = Path.Combine(folder, "empty.png");
+        using (var source = new MagickImage(MagickColors.Transparent, 40, 40)) source.Write(input);
+
+        var error = await Assert.ThrowsAnyAsync<Exception>(() => Rig.RunCleanAsync("image.convert?to=SVG", input));
+
+        Assert.Contains("Nothing to trace", error.Message);
+        Assert.False(File.Exists(Path.Combine(folder, "empty.svg")));
+    }
+
+    [Fact]
+    public async Task ConvertToSvgWarnsWhenTranslucencyIsLost()
+    {
+        RequireRustorizer();
+        TestSettings.Use();
+        var folder = Paths.NewFolder("image-svg-translucent");
+        var input = Path.Combine(folder, "glass.png");
+        using (var source = new MagickImage(MagickColors.Red, 60, 60))
+        {
+            using var glass = new MagickImage(new MagickColor(0, 0, 255, 100), 60, 30);
+            source.Alpha(AlphaOption.Set);
+            source.Composite(glass, 0, 0, CompositeOperator.Copy);
+            source.Write(input, MagickFormat.Png32);
+        }
+
+        var progress = await Rig.RunCleanAsync("image.convert?to=SVG", input);
+
+        Assert.Single(progress.Warnings);
+    }
+
+    [Fact]
+    public async Task ConvertToSvgKeepsWideGamutColors()
+    {
+        RequireRustorizer();
+        TestSettings.Use();
+        var folder = Paths.NewFolder("image-svg-gamut");
+        var input = Path.Combine(folder, "adobe.png");
+        using (var source = new MagickImage(new MagickColor(100, 150, 100), 60, 60))
+        {
+            source.SetProfile(ColorProfiles.AdobeRGB1998);
+            source.Write(input);
+        }
+        using var expected = new MagickImage(input);
+        Assert.True(expected.TransformColorSpace(ColorProfiles.SRGB));
+        using var pixels = expected.GetPixels();
+        var color = pixels.GetPixel(30, 30).ToColor()!;
+
+        await Rig.RunCleanAsync("image.convert?to=SVG", input);
+
+        var svg = await File.ReadAllTextAsync(Path.Combine(folder, "adobe.svg"), TestContext.Current.CancellationToken);
+        Assert.NotEqual((100, 150, 100), (color.R, color.G, color.B));
+        Assert.Contains($"#{color.R:x2}{color.G:x2}{color.B:x2}", svg);
+    }
+
+    private static void RequireRustorizer() =>
+        Assert.SkipUnless(Tool.Available(() => Tools.Rustorizer), "rustorizer.exe is missing. Run scripts\\fetch.ps1.");
 
     [Fact]
     public async Task ConvertReadsSvg()

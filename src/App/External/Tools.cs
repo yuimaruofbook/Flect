@@ -11,6 +11,8 @@ internal static class Tools
     public static string SevenZip => Resolve("7za.exe", "7-Zip");
     public static string SevenZipFull => Resolve("7z.exe", "7-Zip");
 
+    public static string Rustorizer => Resolve("rustorizer.exe", "rustorizer");
+
     public static string CfrJar
     {
         get

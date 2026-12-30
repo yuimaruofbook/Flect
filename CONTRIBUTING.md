@@ -78,7 +78,7 @@ Flect/
 │   └── installer/          # Automated setup and installer verification scripts
 ├── scripts/                # PowerShell build, packaging, and setup automation
 │   ├── build.ps1           # Compiles the Shell extension and the App
-│   ├── fetch.ps1           # Fetches third-party binaries (FFmpeg, 7-Zip, CFR)
+│   ├── fetch.ps1           # Fetches third-party binaries (FFmpeg, 7-Zip, CFR, rustorizer)
 │   ├── package.ps1         # Packages the Inno Setup installer
 │   └── modern/             # Build and test helpers for the Windows 11 menu
 └── setup/                  # Inno Setup script for the installer and manifests
@@ -106,7 +106,7 @@ Flect/
 ### Quick Start
 
 ```powershell
-# 1. Download third-party binaries (FFmpeg, 7-Zip, CFR)
+# 1. Download third-party binaries (FFmpeg, 7-Zip, CFR, rustorizer)
 .\scripts\fetch.ps1
 
 # 2. Build native Shell extension and .NET App

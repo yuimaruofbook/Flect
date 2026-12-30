@@ -112,7 +112,7 @@ New-ItemProperty -Path $presetKey -Name 'Video.CompressDiscord' -Value '10485760
 Invoke-Setup 'install'
 
 foreach ($file in @("$brand.exe", "${brand}Shell.dll", "${brand}Preview.dll", 'unins000.exe', 'deps\ffmpeg.exe', 'deps\ffprobe.exe',
-                    'deps\7za.exe', 'deps\7z.exe', 'deps\cfr.jar', 'deps\subtitles.py', 'deps\rembg.py',
+                    'deps\7za.exe', 'deps\7z.exe', 'deps\cfr.jar', 'deps\rustorizer.exe', 'deps\subtitles.py', 'deps\rembg.py',
                     'NOTICES.md', 'preview\web\index.html', 'preview\web\lib\monaco\vs\loader.js',
                     'preview\web\lib\pdfjs\pdf.min.mjs', 'preview\web\lib\fonts\HackGenConsole-Regular.ttf',
                     'preview\web\lib\fonts\LICENSE-HackGen.txt')) {

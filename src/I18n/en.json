@@ -486,6 +486,7 @@
     "msg.merging": "Merging",
     "msg.mergedInto": "Merged {0} into {1}",
     "msg.alreadySmall": "{0} is already {1} - left alone.",
+    "msg.svgTranslucent": "SVG shapes cannot be translucent, so faint areas were dropped and the rest became solid",
     "msg.targetMissed": "{0} - {1} was not reachable, smallest was {2}.",
     "msg.overTarget": "{0} - Landed at {1}, over the {2} target.",
     "msg.webpFallback": "{0} - Saved as WebP to reach {1}.",

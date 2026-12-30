@@ -24,6 +24,7 @@ repository.
 | FFmpeg / FFprobe | Fetched by `scripts/fetch.ps1` | GPL-3.0 |
 | 7-Zip | 26.02 | LGPL-2.1-or-later with unRAR restriction |
 | CFR | 0.152 | MIT |
+| rustorizer | cf510ca | MIT |
 | WebView2 SDK (static loader) | 1.0.4314.35 | BSD-3-Clause |
 | Monaco Editor | 0.57.0 | MIT |
 | pdf.js (pdfjs-dist) | 6.5.438 | Apache-2.0 |
@@ -169,6 +170,15 @@ from the CFR releases and bundled under `deps\` by `scripts\fetch.ps1`.
 - Copyright (c) 2011- Lee Benfield
 - License: MIT License
 
+### rustorizer - MIT License
+
+Traces pictures into vector shapes (`rustorizer.exe`) when converting to SVG.
+Built from source by `scripts\fetch.ps1` and bundled under `deps\`.
+
+- Project: <https://github.com/dqev/rustorizer>
+- Copyright (c) 2026 Dev Chauhan
+- License: MIT License
+
 ### WebView2 SDK - BSD 3-Clause License
 
 The static loader library from the Microsoft.Web.WebView2 NuGet package,
@@ -294,7 +304,7 @@ repository. A copy can also be obtained at
 
 Applies to: PDFtoImage, SkiaSharp, System.IO.Hashing, CFR, faster-whisper,
 CTranslate2, onnxruntime, OpenAI Whisper model weights, Monaco Editor,
-markdown-it.
+markdown-it, rustorizer.
 
 ```
 MIT License

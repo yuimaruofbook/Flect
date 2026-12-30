@@ -9,6 +9,7 @@
       cfr.jar for java decompilation
       7za.exe for archive compression and extraction
       7z.exe + 7z.dll for RAR extraction (7za.exe cannot read RAR)
+      rustorizer.exe for tracing pictures into SVG (built from source, needs Rust)
 
     ImageMagick and PDFium are not here because they arrive as NuGet packages
     (Magick.NET and PDFtoImage) and are already part of the build output.
@@ -287,5 +288,31 @@ if (-not (Test-Stamp $fontFolder $hackGenVersion)) {
 }
 
 Remove-Item -Recurse -Force -LiteralPath $previewStaging -ErrorAction SilentlyContinue
+
+# rustorizer publishes no binaries, so build a pinned commit.
+$rustorizerCommit = 'cf510ca4e4e2a04af890f0fcad11e2f6bd65efe6'
+$rustorizerStamp = Join-Path $destination '.stamps\rustorizer.version'
+$rustorizerCurrent = (Test-Path -LiteralPath $rustorizerStamp) -and ((Get-Content -LiteralPath $rustorizerStamp -Raw).Trim() -eq $rustorizerCommit)
+if (-not $rustorizerCurrent -or -not (Test-Present 'rustorizer.exe')) {
+    if (-not (Get-Command cargo -ErrorAction SilentlyContinue)) {
+        Write-Warning 'rustorizer.exe was not built, so converting to SVG will not work. Install Rust from https://rustup.rs and run this script again.'
+    }
+    else {
+        Write-Host '  Building rustorizer (a minute or two)...'
+        $staging = Join-Path ([System.IO.Path]::GetTempPath()) 'rustorizer-staging'
+        $oldFlags = $env:RUSTFLAGS
+        # Link the C runtime statically so users do not need the Visual C++ redistributable.
+        $env:RUSTFLAGS = '-C target-feature=+crt-static'
+        try {
+            & cargo install --quiet --locked --force --git https://github.com/dqev/rustorizer --rev $rustorizerCommit --root $staging --bin rustorizer vector-cli
+            if ($LASTEXITCODE -ne 0) { throw 'Building rustorizer failed.' }
+        }
+        finally { $env:RUSTFLAGS = $oldFlags }
+        Copy-Item (Join-Path $staging 'bin\rustorizer.exe') -Destination $destination -Force
+        Remove-Item -Recurse -Force $staging -ErrorAction SilentlyContinue
+        New-Item -ItemType Directory -Force -Path (Split-Path -Parent $rustorizerStamp) | Out-Null
+        Set-Content -LiteralPath $rustorizerStamp -Value $rustorizerCommit -Encoding Ascii
+    }
+}
 
 Write-Host 'Done.'
