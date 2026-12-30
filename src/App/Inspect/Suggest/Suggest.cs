@@ -111,6 +111,12 @@ internal sealed class Suggest
         var second = Scale(presets.Item2, 25);
         Add(commands, domain + ".resize.p1", first + "%", verb + first);
         Add(commands, domain + ".resize.p2", second + "%", verb + second);
+        if (domain == "image")
+        {
+            Add(commands, "image.resize.note", Loc.T("menu.image.resize.note"), verb + "note");
+            Add(commands, "image.resize.notePad", Loc.T("menu.image.resize.notePad"), verb + "note-pad");
+            Add(commands, "image.resize.noteBlur", Loc.T("menu.image.resize.noteBlur"), verb + "note-blur");
+        }
         Add(commands, domain + ".resize.custom", Loc.T("menu.custom"), verb + "custom");
         return Menu(domain + ".resize", "menu." + domain + ".resize", commands);
     }

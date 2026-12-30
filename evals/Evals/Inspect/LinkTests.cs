@@ -45,9 +45,10 @@ public sealed class LinkTests
         Assert.Equal(["image.compress?bytes=custom"], Verbs(compress));
 
         var resize = actions.Link("dialog.fileAnalyze.dimensions");
-        Assert.Equal(["image.resize?scale=50", "image.resize?scale=25", "image.resize?scale=custom"],
+        Assert.Equal(["image.resize?scale=50", "image.resize?scale=25", "image.resize?scale=note",
+                      "image.resize?scale=note-pad", "image.resize?scale=note-blur", "image.resize?scale=custom"],
                      Verbs(resize));
-        Assert.Equal(["50%", "25%", "Custom"], Labels(resize));
+        Assert.Equal(["50%", "25%", "note Thumbnail (crop)", "note Thumbnail (padding)", "note Thumbnail (blurred background)", "Custom"], Labels(resize));
         Assert.Null(actions.Link("dialog.fileAnalyze.resolution"));
         Assert.Null(actions.Link("dialog.fileAnalyze.duration"));
     }
@@ -70,8 +71,9 @@ public sealed class LinkTests
         var image = new ImagePresets { ResizeA = 80, ResizeB = 12.5 };
         var actions = new Suggest("clip.png", 10, new GeneralSettings(), image, new VideoPresets());
 
-        Assert.Equal(["80%", "12.5%", "Custom"], Labels(actions.Link("dialog.fileAnalyze.dimensions")));
-        Assert.Equal(["image.resize?scale=80", "image.resize?scale=12.5", "image.resize?scale=custom"],
+        Assert.Equal(["80%", "12.5%", "note Thumbnail (crop)", "note Thumbnail (padding)", "note Thumbnail (blurred background)", "Custom"], Labels(actions.Link("dialog.fileAnalyze.dimensions")));
+        Assert.Equal(["image.resize?scale=80", "image.resize?scale=12.5", "image.resize?scale=note",
+                      "image.resize?scale=note-pad", "image.resize?scale=note-blur", "image.resize?scale=custom"],
                      Verbs(actions.Link("dialog.fileAnalyze.dimensions")));
     }
 

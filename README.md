@@ -63,7 +63,7 @@ Select as many files as you like - these run over the whole selection at once, n
 
 | | |
 | --- | --- |
-| **Resize** | Scale down by percentage, or to custom pixels |
+| **Resize** | Scale down by percentage, to custom pixels, or to a [note](https://note.com) thumbnail (1280×670) - cropped, padded in white, or over a blurred background |
 | **Compress** | Squeeze down to a target file size |
 | **Rotate** | Any angle - corners stay transparent, or turn white if the format has no alpha |
 | **Convert** | Between PNG, JPG, WEBP, AVIF, HEIC, ICO, GIF, BMP and SVG |

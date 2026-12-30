@@ -88,12 +88,17 @@ MenuNode ResizeMenu(const ShellConfig& config, const LabelTable& text, const wch
   const std::wstring verb = id + L"?scale=";
   const std::wstring p1 = PresetString(config, (std::wstring(prefix) + L".Resize1").c_str(), L"50");
   const std::wstring p2 = PresetString(config, (std::wstring(prefix) + L".Resize2").c_str(), L"25");
-  return Popup(id, text.resize,
-               {
-                   Leaf(id + L".p1", p1 + L"%", verb + p1),
-                   Leaf(id + L".p2", p2 + L"%", verb + p2),
-                   Leaf(id + L".custom", text.custom, verb + L"custom"),
-               });
+  std::vector<MenuNode> items = {
+      Leaf(id + L".p1", p1 + L"%", verb + p1),
+      Leaf(id + L".p2", p2 + L"%", verb + p2),
+  };
+  if (id == L"image.resize") {
+    items.push_back(Leaf(id + L".note", text.noteCrop, verb + L"note"));
+    items.push_back(Leaf(id + L".notePad", text.notePad, verb + L"note-pad"));
+    items.push_back(Leaf(id + L".noteBlur", text.noteBlur, verb + L"note-blur"));
+  }
+  items.push_back(Leaf(id + L".custom", text.custom, verb + L"custom"));
+  return Popup(id, text.resize, std::move(items));
 }
 
 MenuNode RotateMenu(const ShellConfig& config, const LabelTable& text, const wchar_t* domain,

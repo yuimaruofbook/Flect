@@ -41,6 +41,137 @@ public sealed class ImageTests
     }
 
     [Fact]
+    public async Task ResizeForNoteFillsTheThumbnailAndCropsTheCenter()
+    {
+        TestSettings.Use();
+        var folder = Paths.NewFolder("image-resize-note");
+        var input = Path.Combine(folder, "wide.png");
+        using (var wide = new MagickImage(MagickColors.Blue, 900, 200))
+        using (var center = new MagickImage(MagickColors.Red, 500, 200))
+        {
+            wide.Composite(center, Gravity.Center, CompositeOperator.Over);
+            wide.Write(input);
+        }
+
+        await Rig.RunCleanAsync("image.resize?scale=note", input);
+
+        using var output = new MagickImage(Path.Combine(folder, "wide_resized.png"));
+        Assert.Equal((1280u, 670u), (output.Width, output.Height));
+        Assert.Equal((1280u, 670u), (output.Page.Width, output.Page.Height));
+        using var pixels = output.GetPixels();
+        Assert.Equal(MagickColors.Red, pixels.GetPixel(5, 335).ToColor());
+        Assert.Equal(MagickColors.Red, pixels.GetPixel(1274, 335).ToColor());
+    }
+
+    [Theory]
+    [InlineData("note-pad", "jpg")]
+    [InlineData("note-pad", "png")]
+    [InlineData("note-blur", "jpg")]
+    [InlineData("note-blur", "png")]
+    public async Task ResizeForNoteWithoutCroppingKeepsTheWholeImage(string scale, string extension)
+    {
+        TestSettings.Use();
+        var folder = Paths.NewFolder("image-resize-" + scale + "-" + extension);
+        var input = Path.Combine(folder, "tall." + extension);
+        using (var tall = new MagickImage(MagickColors.Red, 200, 400))
+        using (var top = new MagickImage(MagickColors.Blue, 200, 40))
+        {
+            tall.Composite(top, Gravity.North, CompositeOperator.Over);
+            tall.Write(input);
+        }
+
+        await Rig.RunCleanAsync("image.resize?scale=" + scale, input);
+
+        using var output = new MagickImage(Path.Combine(folder, "tall_resized." + extension));
+        Assert.Equal((1280u, 670u), (output.Width, output.Height));
+        Assert.True(output.IsOpaque);
+        using var pixels = output.GetPixels();
+        AssertNear(MagickColors.Blue, pixels.GetPixel(640, 10).ToColor()!);
+        AssertNear(MagickColors.Red, pixels.GetPixel(640, 660).ToColor()!);
+        var side = pixels.GetPixel(10, 335).ToColor()!;
+        if (scale == "note-pad")
+        {
+            AssertNear(MagickColors.White, side);
+        }
+        else
+        {
+            Assert.InRange(side.R, 150, 230);
+            Assert.InRange(side.G, 0, 20);
+        }
+    }
+
+    [Theory]
+    [InlineData("note-pad")]
+    [InlineData("note-blur")]
+    public async Task ResizeForNoteWithoutCroppingFillsTransparency(string scale)
+    {
+        TestSettings.Use();
+        var folder = Paths.NewFolder("image-resize-alpha-" + scale);
+        var input = await Fixtures.CopyAsync("alpha.png", folder);
+
+        await Rig.RunCleanAsync("image.resize?scale=" + scale, input);
+
+        using var output = new MagickImage(Path.Combine(folder, "alpha_resized.png"));
+        Assert.Equal((1280u, 670u), (output.Width, output.Height));
+        Assert.True(output.IsOpaque);
+    }
+
+    [Theory]
+    [InlineData("note-pad", ColorSpace.CMYK)]
+    [InlineData("note-blur", ColorSpace.CMYK)]
+    [InlineData("note-pad", ColorSpace.Gray)]
+    [InlineData("note-blur", ColorSpace.Gray)]
+    public async Task ResizeForNoteWithoutCroppingHandlesOtherColorSpaces(string scale, ColorSpace colorSpace)
+    {
+        TestSettings.Use();
+        var folder = Paths.NewFolder("image-resize-" + scale + "-" + colorSpace);
+        var input = Path.Combine(folder, "tall.jpg");
+        using (var tall = new MagickImage(new MagickColor("#808080"), 200, 400))
+        {
+            tall.ColorSpace = colorSpace;
+            tall.Write(input);
+        }
+
+        await Rig.RunCleanAsync("image.resize?scale=" + scale, input);
+
+        using var output = new MagickImage(Path.Combine(folder, "tall_resized.jpg"));
+        output.ColorSpace = ColorSpace.sRGB;
+        using var pixels = output.GetPixels();
+        var side = pixels.GetPixel(10, 335).ToColor()!;
+        if (scale == "note-pad") AssertNear(MagickColors.White, side);
+        else Assert.InRange(side.R, 80, 120);
+        AssertNear(new MagickColor("#808080"), pixels.GetPixel(640, 335).ToColor()!);
+    }
+
+    private static void AssertNear(IMagickColor<byte> expected, IMagickColor<byte> actual)
+    {
+        Assert.InRange(actual.R, expected.R - 12, expected.R + 12);
+        Assert.InRange(actual.G, expected.G - 12, expected.G + 12);
+        Assert.InRange(actual.B, expected.B - 12, expected.B + 12);
+    }
+
+    [Fact]
+    public async Task ResizeForNoteCropsPhotosTheWayTheyAreDisplayed()
+    {
+        TestSettings.Use();
+        var folder = Paths.NewFolder("image-resize-note-exif");
+        var input = Path.Combine(folder, "photo.jpg");
+        using (var photo = new MagickImage(MagickColors.Red, 670, 1280))
+        {
+            var exif = new ExifProfile();
+            exif.SetValue(ExifTag.Orientation, (ushort)6);
+            photo.SetProfile(exif);
+            photo.Write(input);
+        }
+
+        await Rig.RunCleanAsync("image.resize?scale=note", input);
+
+        using var output = new MagickImage(Path.Combine(folder, "photo_resized.jpg"));
+        Assert.Equal((1280u, 670u), (output.Width, output.Height));
+        Assert.Equal(OrientationType.TopLeft, output.Orientation);
+    }
+
+    [Fact]
     public async Task RotateNinetySwapsTheSides()
     {
         TestSettings.Use();
